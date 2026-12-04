@@ -27,6 +27,7 @@
       --secondary: #e5e5ea;
       --secondary-text: #000000;
       --danger: #ff3b30;
+      --success: #34c759;
     }
 
     body.dark-theme {
@@ -105,6 +106,11 @@
     button.secondary {
       background: var(--secondary);
       color: var(--secondary-text);
+    }
+
+    button.success {
+      background: var(--success);
+      color: #ffffff;
     }
 
     button.danger {
@@ -225,14 +231,14 @@
     #highway-prompt {
       display: none;
       padding: 12px;
-      border: 1px solid var(--border);
+      border: 2px solid var(--accent);
       border-radius: 12px;
       background: var(--card);
     }
 
     #highway-prompt p {
       margin: 0 0 8px 0;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
     }
 
@@ -257,7 +263,7 @@
     }
 
     .map-wrap.zoom-focus {
-      height: 68dvh;
+      height: 64dvh;
       border: 2px solid var(--accent);
     }
 
@@ -266,8 +272,8 @@
       height: 100%;
     }
 
-    /* Address Zoom-In Banner Overlay */
-    #address-focus-banner {
+    /* Location Confirmation Overlay */
+    #confirm-location-banner {
       display: none;
       position: absolute;
       top: 10px;
@@ -276,37 +282,35 @@
       z-index: 850;
       background: var(--card);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 2px solid var(--accent);
       border-radius: 12px;
-      padding: 10px 12px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      padding: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
       flex-direction: column;
       gap: 8px;
     }
 
-    .focus-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+    .confirm-question {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
     }
 
-    .focus-title {
-      font-size: 13px;
-      font-weight: 800;
+    .confirm-address {
+      font-size: 12px;
+      color: var(--muted);
       line-height: 1.3;
     }
 
-    .focus-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
+    .confirm-buttons {
+      display: flex;
+      gap: 8px;
     }
 
-    .focus-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+    .confirm-buttons button {
+      flex: 1;
+      padding: 10px;
+      font-size: 14px;
     }
 
     .map-fab-stack {
@@ -552,7 +556,7 @@
       </div>
 
       <div class="setting-group">
-        <span class="setting-label">Address Zoom-In Level (<span id="zoom-level-label">17</span>x)</span>
+        <span class="setting-label">Location Zoom-In Level (<span id="zoom-level-label">17</span>x)</span>
         <input id="address-zoom-slider" type="range" min="14" max="19" value="17" />
       </div>
 
@@ -638,7 +642,7 @@
       <input
         id="search-input"
         type="text"
-        placeholder="Search address or tap map to zoom in"
+        placeholder="Type an address and press Search"
         autocomplete="off"
       />
       <button id="search-btn" type="button">Search</button>
@@ -649,9 +653,9 @@
     <!-- Multi-Stop Waypoints -->
     <div id="waypoints-bar"></div>
 
-    <!-- Highway Prompt -->
+    <!-- Highway Prompt (Shown after pressing Yes on Location Confirmation) -->
     <div id="highway-prompt">
-      <p>Do you want to go on the highway or not?</p>
+      <p>Press whether you want to go on the highway or not:</p>
       <div class="choice-buttons">
         <button id="highway-yes-btn" type="button">Highway (Fastest)</button>
         <button id="highway-no-btn" type="button" class="secondary">No Highway (Fastest)</button>
@@ -672,28 +676,20 @@
       <ol id="steps-list"></ol>
     </div>
 
-    <!-- Map View with Address Zoom-In Focus Overlay -->
+    <!-- Map View with Location Confirmation Overlay -->
     <div class="map-wrap" id="map-wrap">
-      <div id="address-focus-banner">
-        <div class="focus-header">
-          <div>
-            <div class="focus-title" id="focus-address-title">Selected Address</div>
-            <div class="focus-sub" id="focus-address-coords">Zoomed in on destination</div>
-          </div>
-          <button id="close-focus-btn" type="button" class="secondary small">Exit Zoom</button>
-        </div>
-        <div class="focus-actions">
-          <button id="focus-zoom-in-btn" type="button" class="secondary small">+ Zoom In</button>
-          <button id="focus-zoom-out-btn" type="button" class="secondary small">- Zoom Out</button>
-          <button id="focus-route-hwy-btn" type="button" class="small">Route (Highway)</button>
-          <button id="focus-route-nohwy-btn" type="button" class="secondary small">Route (No Hwy)</button>
+      <div id="confirm-location-banner">
+        <p class="confirm-question">Is this the location you want?</p>
+        <div class="confirm-address" id="confirm-address-text">Selected Location</div>
+        <div class="confirm-buttons">
+          <button id="confirm-yes-btn" type="button" class="success">Yes</button>
+          <button id="confirm-no-btn" type="button" class="danger">No</button>
         </div>
       </div>
 
       <div id="map"></div>
       <div id="coords-badge">45.4215, -75.6972</div>
       <div class="map-fab-stack">
-        <button id="zoom-dest-btn" type="button" class="map-fab">Zoom Address</button>
         <button id="recenter-btn" type="button" class="map-fab">My Car</button>
         <button id="fit-route-btn" type="button" class="map-fab">Full Route</button>
       </div>
@@ -706,7 +702,7 @@
   ></script>
 
   <script>
-    const STORAGE_KEY = "pro_gps_settings_v2";
+    const STORAGE_KEY = "pro_gps_settings_v4";
 
     const defaultSettings = {
       theme: "light",
@@ -743,9 +739,11 @@
     // Core Navigation State
     let startCoords = [45.4215, -75.6972];
     let currentHeading = 0;
+    let pendingLocation = null;
+    let pendingPinMarker = null;
+    let pendingPulseCircle = null;
     let waypoints = [];
     let waypointMarkers = [];
-    let destPulseCircle = null;
     let routeLine = null;
     let lastRouteCoords = [];
     let lastAvoidHighway = false;
@@ -848,6 +846,10 @@
       startMarker.setIcon(createVehicleIcon());
     }
 
+    function zoomIntoMyCar() {
+      map.flyTo(startCoords, settings.addressZoom, { duration: 1.0 });
+    }
+
     function haversineMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000;
       const toRad = (deg) => (deg * Math.PI) / 180;
@@ -910,9 +912,8 @@
 
           updateTelemetryDisplay(pos.coords.speed, pos.coords.altitude);
 
-          // Only auto-follow car when not inspecting a zoomed-in address screen
-          const inZoomFocus = document.getElementById("map-wrap").classList.contains("zoom-focus");
-          if (settings.autoFollow && !inZoomFocus) {
+          const inConfirmZoom = document.getElementById("map-wrap").classList.contains("zoom-focus");
+          if (settings.autoFollow && !inConfirmZoom && !pendingLocation) {
             map.panTo(startCoords);
           }
         },
@@ -921,65 +922,80 @@
       );
     }
 
-    // Address Zoom-In Focus Screen Controller
+    // Step 1: Preview & Zoom In When User Presses a Search Result
     const mapWrap = document.getElementById("map-wrap");
-    const focusBanner = document.getElementById("address-focus-banner");
-    const focusTitle = document.getElementById("focus-address-title");
-    const focusCoords = document.getElementById("focus-address-coords");
+    const confirmBanner = document.getElementById("confirm-location-banner");
+    const confirmAddressText = document.getElementById("confirm-address-text");
+    const searchInput = document.getElementById("search-input");
+    const resultsList = document.getElementById("results-list");
+    const waypointsBar = document.getElementById("waypoints-bar");
+    const highwayPrompt = document.getElementById("highway-prompt");
+    const routeCard = document.getElementById("route-card");
+    const routeSummary = document.getElementById("route-summary");
+    const etaClock = document.getElementById("eta-clock");
+    const stepsList = document.getElementById("steps-list");
 
-    function enterAddressZoomScreen(lat, lon, label) {
-      mapWrap.classList.add("zoom-focus");
-      focusBanner.style.display = "flex";
-      focusTitle.textContent = label;
-      focusCoords.textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)} • Zoom ${settings.addressZoom}x`;
+    function clearPendingPreview() {
+      if (pendingPinMarker) {
+        map.removeLayer(pendingPinMarker);
+        pendingPinMarker = null;
+      }
+      if (pendingPulseCircle) {
+        map.removeLayer(pendingPulseCircle);
+        pendingPulseCircle = null;
+      }
+      mapWrap.classList.remove("zoom-focus");
+      confirmBanner.style.display = "none";
+      setTimeout(() => map.invalidateSize(), 60);
+    }
 
-      if (destPulseCircle) map.removeLayer(destPulseCircle);
-      destPulseCircle = L.circle([lat, lon], {
-        radius: 45,
+    function previewAndConfirmLocation(lat, lon, name) {
+      pendingLocation = { lat, lon, name };
+      resultsList.style.display = "none";
+      highwayPrompt.style.display = "none";
+      searchInput.value = name;
+
+      if (pendingPinMarker) map.removeLayer(pendingPinMarker);
+      if (pendingPulseCircle) map.removeLayer(pendingPulseCircle);
+
+      pendingPinMarker = L.marker([lat, lon]).addTo(map);
+      pendingPulseCircle = L.circle([lat, lon], {
+        radius: 40,
         color: "#ff3b30",
         fillColor: "#ff3b30",
-        fillOpacity: 0.18,
+        fillOpacity: 0.2,
         weight: 2
       }).addTo(map);
 
+      confirmAddressText.textContent = name;
+      mapWrap.classList.add("zoom-focus");
+      confirmBanner.style.display = "flex";
+
       setTimeout(() => {
         map.invalidateSize();
-        map.flyTo([lat, lon], settings.addressZoom, { duration: 1.1 });
+        map.flyTo([lat, lon], settings.addressZoom, { duration: 1.0 });
       }, 60);
     }
 
-    function exitAddressZoomScreen() {
-      mapWrap.classList.remove("zoom-focus");
-      focusBanner.style.display = "none";
-      setTimeout(() => {
-        map.invalidateSize();
-      }, 60);
-    }
-
-    document.getElementById("close-focus-btn").addEventListener("click", exitAddressZoomScreen);
-
-    document.getElementById("focus-zoom-in-btn").addEventListener("click", () => {
-      map.zoomIn();
+    // Step 2A: User presses "Yes" -> Confirm destination and ask about Highway or not
+    document.getElementById("confirm-yes-btn").addEventListener("click", () => {
+      if (!pendingLocation) return;
+      const { lat, lon, name } = pendingLocation;
+      pendingLocation = null;
+      clearPendingPreview();
+      confirmDestinationAndAskHighway(lat, lon, name);
     });
 
-    document.getElementById("focus-zoom-out-btn").addEventListener("click", () => {
-      map.zoomOut();
-    });
-
-    document.getElementById("focus-route-hwy-btn").addEventListener("click", () => {
-      exitAddressZoomScreen();
-      fetchFastestRoute(false);
-    });
-
-    document.getElementById("focus-route-nohwy-btn").addEventListener("click", () => {
-      exitAddressZoomScreen();
-      fetchFastestRoute(true);
-    });
-
-    document.getElementById("zoom-dest-btn").addEventListener("click", () => {
-      if (!waypoints.length) return alert("Search or tap an address first.");
-      const target = waypoints[waypoints.length - 1];
-      enterAddressZoomScreen(target.lat, target.lon, target.name);
+    // Step 2B: User presses "No" -> Cancel preview and return to search list
+    document.getElementById("confirm-no-btn").addEventListener("click", () => {
+      pendingLocation = null;
+      clearPendingPreview();
+      map.setView(startCoords, 13);
+      if (resultsList.children.length > 0) {
+        resultsList.style.display = "block";
+      } else {
+        searchInput.focus();
+      }
     });
 
     // Trip Recorder Toggle
@@ -1040,7 +1056,7 @@
         btn.type = "button";
         btn.className = "chip recent-chip";
         btn.textContent = place.name.split(",")[0];
-        btn.addEventListener("click", () => setDestination(place.lat, place.lon, place.name));
+        btn.addEventListener("click", () => previewAndConfirmLocation(place.lat, place.lon, place.name));
         bar.appendChild(btn);
       });
     }
@@ -1092,10 +1108,8 @@
       settings.addressZoom = Number(e.target.value);
       document.getElementById("zoom-level-label").textContent = settings.addressZoom;
       saveSettings();
-      if (waypoints.length && mapWrap.classList.contains("zoom-focus")) {
-        const last = waypoints[waypoints.length - 1];
+      if (pendingLocation) {
         map.setZoom(settings.addressZoom);
-        focusCoords.textContent = `${last.lat.toFixed(5)}, ${last.lon.toFixed(5)} • Zoom ${settings.addressZoom}x`;
       }
     });
 
@@ -1223,12 +1237,12 @@
 
     document.getElementById("go-home-btn").addEventListener("click", () => {
       if (!settings.homeCoords) return alert("Tap '+ Set Home' first.");
-      setDestination(settings.homeCoords[0], settings.homeCoords[1], "Home");
+      previewAndConfirmLocation(settings.homeCoords[0], settings.homeCoords[1], "Home");
     });
 
     document.getElementById("go-work-btn").addEventListener("click", () => {
       if (!settings.workCoords) return alert("Tap '+ Set Work' first.");
-      setDestination(settings.workCoords[0], settings.workCoords[1], "Work");
+      previewAndConfirmLocation(settings.workCoords[0], settings.workCoords[1], "Work");
     });
 
     document.getElementById("copy-coords-btn").addEventListener("click", () => {
@@ -1237,16 +1251,7 @@
       alert(`Copied GPS: ${text}`);
     });
 
-    // Waypoints & Destination Management
-    const searchInput = document.getElementById("search-input");
-    const resultsList = document.getElementById("results-list");
-    const waypointsBar = document.getElementById("waypoints-bar");
-    const highwayPrompt = document.getElementById("highway-prompt");
-    const routeCard = document.getElementById("route-card");
-    const routeSummary = document.getElementById("route-summary");
-    const etaClock = document.getElementById("eta-clock");
-    const stepsList = document.getElementById("steps-list");
-
+    // Waypoints & Confirmed Destination Management
     function renderWaypoints() {
       waypointMarkers.forEach((m) => map.removeLayer(m));
       waypointMarkers = [];
@@ -1261,8 +1266,7 @@
       waypoints.forEach((wp, idx) => {
         const marker = L.marker([wp.lat, wp.lon])
           .addTo(map)
-          .bindPopup(`Stop ${idx + 1}: ${wp.name}`)
-          .openPopup();
+          .bindPopup(`Stop ${idx + 1}: ${wp.name}`);
         waypointMarkers.push(marker);
 
         const pill = document.createElement("span");
@@ -1280,25 +1284,19 @@
       renderRecentChips();
     }
 
-    function setDestination(lat, lon, name) {
-      resultsList.style.display = "none";
-      searchInput.value = name;
+    function confirmDestinationAndAskHighway(lat, lon, name) {
       addRecentPlace(lat, lon, name);
 
       if (addingStopMode) {
         waypoints.push({ lat, lon, name });
         addingStopMode = false;
         renderWaypoints();
-        enterAddressZoomScreen(lat, lon, name);
         fetchFastestRoute(lastAvoidHighway);
         return;
       }
 
       waypoints = [{ lat, lon, name }];
       renderWaypoints();
-
-      // Open the zoomed-in address screen right when setting up the address
-      enterAddressZoomScreen(lat, lon, name);
 
       if (settings.travelMode !== "driving" || settings.defaultHighway === "yes") {
         fetchFastestRoute(false);
@@ -1310,13 +1308,14 @@
     }
 
     map.on("click", (e) => {
-      setDestination(
+      previewAndConfirmLocation(
         e.latlng.lat,
         e.latlng.lng,
         `Pin (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`
       );
     });
 
+    // Search WITHOUT zooming in until the user presses a location result
     async function searchDestination() {
       const query = searchInput.value.trim();
       if (!query) return;
@@ -1340,7 +1339,7 @@
           const li = document.createElement("li");
           li.textContent = place.display_name;
           li.addEventListener("click", () => {
-            setDestination(parseFloat(place.lat), parseFloat(place.lon), place.display_name);
+            previewAndConfirmLocation(parseFloat(place.lat), parseFloat(place.lon), place.display_name);
           });
           resultsList.appendChild(li);
         });
@@ -1364,6 +1363,9 @@
       routeSummary.textContent = "Calculating fastest route...";
       etaClock.textContent = "";
       stepsList.innerHTML = "";
+
+      // Zoom directly into your car as soon as you select highway or no highway
+      zoomIntoMyCar();
 
       const allPoints = [
         `${startCoords[1]},${startCoords[0]}`,
@@ -1396,9 +1398,8 @@
           weight: settings.routeWeight
         }).addTo(map);
 
-        if (!mapWrap.classList.contains("zoom-focus")) {
-          map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
-        }
+        // Keep the camera zoomed in on your car after drawing the route
+        zoomIntoMyCar();
 
         const minutes = Math.max(1, Math.round(fastest.duration / 60));
         const distText = settings.units === "imperial"
@@ -1437,15 +1438,8 @@
       if (e.key === "Enter") searchDestination();
     });
 
-    document.getElementById("highway-yes-btn").addEventListener("click", () => {
-      exitAddressZoomScreen();
-      fetchFastestRoute(false);
-    });
-
-    document.getElementById("highway-no-btn").addEventListener("click", () => {
-      exitAddressZoomScreen();
-      fetchFastestRoute(true);
-    });
+    document.getElementById("highway-yes-btn").addEventListener("click", () => fetchFastestRoute(false));
+    document.getElementById("highway-no-btn").addEventListener("click", () => fetchFastestRoute(true));
 
     document.getElementById("toggle-steps-btn").addEventListener("click", () => {
       stepsList.style.display = stepsList.style.display === "block" ? "none" : "block";
@@ -1476,11 +1470,11 @@
     });
 
     document.getElementById("clear-route-btn").addEventListener("click", () => {
+      pendingLocation = null;
+      clearPendingPreview();
       if (routeLine) map.removeLayer(routeLine);
-      if (destPulseCircle) map.removeLayer(destPulseCircle);
       waypointMarkers.forEach((m) => map.removeLayer(m));
       routeLine = null;
-      destPulseCircle = null;
       waypointMarkers = [];
       waypoints = [];
       lastRouteCoords = [];
@@ -1488,16 +1482,13 @@
       routeCard.style.display = "none";
       highwayPrompt.style.display = "none";
       searchInput.value = "";
-      exitAddressZoomScreen();
     });
 
     document.getElementById("recenter-btn").addEventListener("click", () => {
-      exitAddressZoomScreen();
-      map.setView(startCoords, 15);
+      zoomIntoMyCar();
     });
 
     document.getElementById("fit-route-btn").addEventListener("click", () => {
-      exitAddressZoomScreen();
       if (routeLine) map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
       else map.setView(startCoords, 13);
     });
