@@ -3,99 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   
-  <!-- Viewport configuration: fills the entire screen including the notch/Dynamic Island -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- Standard responsive viewport: allows pinch-to-zoom and handles the notch/Dynamic Island in landscape -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-  <!-- Enables standalone full-screen mode when added to the iOS Home Screen -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
+  <!-- Sets the color of Safari's top status bar/tab bar area (supports light & dark mode) -->
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)" />
 
-  <!-- Status bar appearance: 'default', 'black', or 'black-translucent' -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- Optional: Icon if a user happens to bookmark your site to their Home Screen -->
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-  <!-- App title when saved to the Home Screen -->
-  <meta name="apple-mobile-web-app-title" content="My iOS App" />
-
-  <!-- Prevent Safari from automatically turning numbers into phone links -->
-  <meta name="format-detection" content="telephone=no" />
-
-  <!-- Home Screen Icon (180x180 PNG recommended for modern iPhones) -->
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-
-  <!-- Web App Manifest (for PWAs) -->
-  <link rel="manifest" href="manifest.json" />
-
-  <title>My iOS App</title>
+  <title>My Website</title>
 
   <style>
-    /* Reset and Native iOS Feel */
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent; /* Removes gray tap flash */
-      -webkit-touch-callout: none;              /* Disables long-press callout menus */
     }
 
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
       background-color: #ffffff;
       color: #000000;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-      overscroll-behavior-y: none; /* Prevents rubber-band pull-to-refresh bounce */
-      -webkit-user-select: none;   /* Prevents accidental text selection like a native app */
-      user-select: none;
+      /* Prevents Safari from randomly inflating font sizes when rotating to landscape */
+      -webkit-text-size-adjust: 100%;
     }
 
-    /* Safe Area Padding for Notch, Dynamic Island, and Home Indicator */
-    .app-container {
-      display: flex;
-      flex-direction: column;
+    /* Use 'dvh' (Dynamic Viewport Height) instead of '100vh' so Safari's bottom bar doesn't cut off content */
+    .hero-section {
       min-height: 100dvh;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-      padding-left: env(safe-area-inset-left);
-      padding-right: env(safe-area-inset-right);
-    }
-
-    header {
       padding: 16px;
-      font-size: 20px;
-      font-weight: 600;
-      border-bottom: 1px solid #e5e5ea;
+      /* Keeps content safe from the notch/Dynamic Island if the user turns their phone sideways */
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
     }
 
-    main {
-      flex: 1;
-      padding: 16px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    /* Allow text selection inside inputs */
-    input, textarea {
-      -webkit-user-select: text;
-      user-select: text;
-      font-size: 16px; /* Prevents Safari from auto-zooming on focus */
+    /* Crucial for iOS websites: keeps Safari from auto-zooming into form fields when tapped */
+    input, textarea, select {
+      font-size: 16px;
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <header>My iOS App</header>
-    <main>
-      <p>Ready for iOS WebView or Home Screen PWA.</p>
-    </main>
-  </div>
-
-  <script>
-    // Example: Communicating with a native Swift WKWebView (if wrapped)
-    function sendToSwift(message) {
-      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.iosHandler) {
-        window.webkit.messageHandlers.iosHandler.postMessage(message);
-      }
-    }
-  </script>
+  <main class="hero-section">
+    <h1>Welcome</h1>
+    <p>Optimized for mobile Safari.</p>
+  </main>
 </body>
 </html>
