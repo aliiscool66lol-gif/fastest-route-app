@@ -175,42 +175,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Search & Waypoints */
-    .search-row {
-      display: flex;
-      gap: 6px;
-    }
-
-    #search-input {
-      flex: 1;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--card);
-    }
-
-    #results-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      display: none;
-    }
-
-    #results-list li {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      background: var(--card);
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    #results-list li:last-child {
-      border-bottom: none;
-    }
-
     /* Waypoint Pills */
     #waypoints-bar {
       display: none;
@@ -255,8 +219,8 @@
     .map-wrap {
       position: relative;
       width: 100%;
-      height: 76dvh;
-      min-height: 440px;
+      height: 78dvh;
+      min-height: 460px;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -268,7 +232,6 @@
       border: 2px solid var(--accent);
     }
 
-    /* Full Screen Map Mode */
     .map-wrap.fullscreen-map {
       position: fixed;
       inset: 0;
@@ -284,11 +247,78 @@
       height: 100%;
     }
 
+    /* Top-Right Search Bar Inside GPS Map */
+    .map-search-box {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 860;
+      width: min(300px, calc(100% - 20px));
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 5px;
+      background: var(--card);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    #search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 9px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+    }
+
+    #search-input:focus {
+      outline: none;
+    }
+
+    #search-btn {
+      padding: 7px 10px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    #results-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: none;
+      max-height: 210px;
+      overflow-y: auto;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    #results-list li {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+
+    #results-list li:last-child {
+      border-bottom: none;
+    }
+
     /* Location Confirmation Overlay */
     #confirm-location-banner {
       display: none;
       position: absolute;
-      top: 10px;
+      top: 64px;
       left: 10px;
       right: 10px;
       z-index: 850;
@@ -649,19 +679,6 @@
       <button id="reset-settings-btn" type="button" class="danger small">Reset All Settings</button>
     </section>
 
-    <!-- Search Bar -->
-    <div class="search-row">
-      <input
-        id="search-input"
-        type="text"
-        placeholder="Type an address and press Search"
-        autocomplete="off"
-      />
-      <button id="search-btn" type="button">Search</button>
-    </div>
-
-    <ul id="results-list"></ul>
-
     <!-- Multi-Stop Waypoints -->
     <div id="waypoints-bar"></div>
 
@@ -688,8 +705,21 @@
       <ol id="steps-list"></ol>
     </div>
 
-    <!-- Big Map View with Location Confirmation Overlay -->
+    <!-- Big Map View with Top-Right Search Bar & Location Confirmation Overlay -->
     <div class="map-wrap" id="map-wrap">
+      <div class="map-search-box">
+        <div class="search-row">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search address..."
+            autocomplete="off"
+          />
+          <button id="search-btn" type="button">Go</button>
+        </div>
+        <ul id="results-list"></ul>
+      </div>
+
       <div id="confirm-location-banner">
         <p class="confirm-question">Is this the location you want?</p>
         <div class="confirm-address" id="confirm-address-text">Selected Location</div>
@@ -715,7 +745,7 @@
   ></script>
 
   <script>
-    const STORAGE_KEY = "pro_gps_settings_v5";
+    const STORAGE_KEY = "pro_gps_settings_v6";
 
     const defaultSettings = {
       theme: "light",
@@ -1386,7 +1416,6 @@
       etaClock.textContent = "";
       stepsList.innerHTML = "";
 
-      // Zoom directly into your car as soon as you select highway or no highway
       zoomIntoMyCar();
 
       const allPoints = [
@@ -1420,7 +1449,6 @@
           weight: settings.routeWeight
         }).addTo(map);
 
-        // Keep the camera zoomed in on your car after drawing the route
         zoomIntoMyCar();
 
         const minutes = Math.max(1, Math.round(fastest.duration / 60));
