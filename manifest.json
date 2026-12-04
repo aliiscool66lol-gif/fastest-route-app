@@ -1,7 +1,7 @@
 {
-  "name": "Ali maps",
-  "short_name": "Ali Maps",
-  "description": "A good app for fast routes.",
+  "name": "My iOS App",
+  "short_name": "My App",
+  "description": "A native-feeling web application for iOS.",
   "id": "/",
   "start_url": "/?source=pwa",
   "scope": "/",
