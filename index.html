@@ -62,14 +62,14 @@
 
     .page {
       min-height: 100dvh;
-      padding: 14px;
-      padding-left: max(14px, env(safe-area-inset-left));
-      padding-right: max(14px, env(safe-area-inset-right));
-      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      padding: 10px;
+      padding-left: max(10px, env(safe-area-inset-left));
+      padding-right: max(10px, env(safe-area-inset-right));
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-width: 720px;
+      gap: 8px;
+      max-width: 100%;
       margin: 0 auto;
     }
 
@@ -77,25 +77,25 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .top-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
 
     h1 {
       margin: 0;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
     }
 
     button {
       font-size: 14px;
       font-weight: 600;
-      padding: 9px 12px;
+      padding: 8px 11px;
       border: none;
       border-radius: 10px;
       background: var(--accent);
@@ -119,7 +119,7 @@
     }
 
     button.small {
-      padding: 7px 10px;
+      padding: 6px 9px;
       font-size: 12px;
     }
 
@@ -128,48 +128,48 @@
       color: var(--text);
     }
 
-    /* Telemetry Bar */
+    /* Compact Telemetry Bar */
     .telemetry-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 5px;
     }
 
     .stat-box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
+      border-radius: 9px;
+      padding: 6px 4px;
       text-align: center;
     }
 
     .stat-label {
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 700;
       text-transform: uppercase;
       color: var(--muted);
     }
 
     .stat-val {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     /* Quick Saved Chips */
     .chip-bar {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       overflow-x: auto;
-      padding-bottom: 2px;
+      padding-bottom: 1px;
     }
 
     .chip {
       white-space: nowrap;
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
@@ -183,7 +183,7 @@
 
     #search-input {
       flex: 1;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--card);
@@ -200,7 +200,7 @@
     }
 
     #results-list li {
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
       background: var(--card);
       font-size: 13px;
@@ -215,7 +215,7 @@
     #waypoints-bar {
       display: none;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
       font-size: 12px;
     }
@@ -224,13 +224,13 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 5px 8px;
+      padding: 4px 8px;
     }
 
     /* Highway Choice Box */
     #highway-prompt {
       display: none;
-      padding: 12px;
+      padding: 11px;
       border: 2px solid var(--accent);
       border-radius: 12px;
       background: var(--card);
@@ -251,11 +251,12 @@
       flex: 1;
     }
 
-    /* Map Container & Focus Zoom Mode */
+    /* Large GPS Map Container */
     .map-wrap {
       position: relative;
       width: 100%;
-      height: 54dvh;
+      height: 76dvh;
+      min-height: 440px;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -263,8 +264,19 @@
     }
 
     .map-wrap.zoom-focus {
-      height: 64dvh;
+      height: 82dvh;
       border: 2px solid var(--accent);
+    }
+
+    /* Full Screen Map Mode */
+    .map-wrap.fullscreen-map {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 2000;
+      border-radius: 0;
+      border: none;
     }
 
     #map {
@@ -316,7 +328,7 @@
     .map-fab-stack {
       position: absolute;
       right: 10px;
-      bottom: 14px;
+      bottom: max(18px, env(safe-area-inset-bottom));
       z-index: 800;
       display: flex;
       flex-direction: column;
@@ -327,16 +339,16 @@
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-      padding: 8px 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      padding: 9px 11px;
       font-size: 12px;
-      border-radius: 9px;
+      border-radius: 10px;
     }
 
     #coords-badge {
       position: absolute;
       left: 10px;
-      bottom: 14px;
+      bottom: max(18px, env(safe-area-inset-bottom));
       z-index: 800;
       background: var(--card);
       color: var(--text);
@@ -351,12 +363,12 @@
     /* Route Card */
     #route-card {
       display: none;
-      padding: 12px;
+      padding: 11px;
       border-radius: 12px;
       background: var(--card);
       border: 1px solid var(--border);
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     #route-summary {
@@ -676,7 +688,7 @@
       <ol id="steps-list"></ol>
     </div>
 
-    <!-- Map View with Location Confirmation Overlay -->
+    <!-- Big Map View with Location Confirmation Overlay -->
     <div class="map-wrap" id="map-wrap">
       <div id="confirm-location-banner">
         <p class="confirm-question">Is this the location you want?</p>
@@ -690,6 +702,7 @@
       <div id="map"></div>
       <div id="coords-badge">45.4215, -75.6972</div>
       <div class="map-fab-stack">
+        <button id="fullscreen-map-btn" type="button" class="map-fab">Full Screen</button>
         <button id="recenter-btn" type="button" class="map-fab">My Car</button>
         <button id="fit-route-btn" type="button" class="map-fab">Full Route</button>
       </div>
@@ -702,7 +715,7 @@
   ></script>
 
   <script>
-    const STORAGE_KEY = "pro_gps_settings_v4";
+    const STORAGE_KEY = "pro_gps_settings_v5";
 
     const defaultSettings = {
       theme: "light",
@@ -922,8 +935,17 @@
       );
     }
 
-    // Step 1: Preview & Zoom In When User Presses a Search Result
+    // Full Screen Map Toggle
     const mapWrap = document.getElementById("map-wrap");
+    const fullscreenBtn = document.getElementById("fullscreen-map-btn");
+
+    fullscreenBtn.addEventListener("click", () => {
+      const isFull = mapWrap.classList.toggle("fullscreen-map");
+      fullscreenBtn.textContent = isFull ? "Exit Full" : "Full Screen";
+      setTimeout(() => map.invalidateSize(), 60);
+    });
+
+    // Step 1: Preview & Zoom In When User Presses a Search Result
     const confirmBanner = document.getElementById("confirm-location-banner");
     const confirmAddressText = document.getElementById("confirm-address-text");
     const searchInput = document.getElementById("search-input");
