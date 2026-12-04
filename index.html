@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-  <title>Fastest Route Finder</title>
+  <title>Route Finder</title>
 
   <link
     rel="stylesheet"
@@ -229,7 +229,6 @@
       border-radius: 12px;
     }
 
-    /* Custom vehicle marker wrapper */
     .car-marker {
       background: transparent;
       border: none;
@@ -323,13 +322,4 @@
     }).addTo(map);
 
     function getCarSvg(vehicleType, color) {
-      const stroke = "#111111";
-      // Top-down vehicle silhouettes tailored to SUV, Sedan, and Hatchback
-      if (vehicleType === "suv") {
-        return `
-          <svg width="38" height="38" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
-            <rect x="8" y="4" width="22" height="30" rx="5" fill="${color}" stroke="${stroke}" stroke-width="2" />
-            <rect x="10.5" y="9" width="17" height="5" rx="2" fill="#1c1c1e" opacity="0.75" />
-            <rect x="10.5" y="16" width="17" height="8" rx="1.5" fill="#1c1c1e" opacity="0.45" />
-            <rect x="10.5" y="26" width="17" height="4" rx="1.5" fill="#1c1c1e" opacity="0.75" />
-          </svg
+      const stroke = "#1111
