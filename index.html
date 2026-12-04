@@ -7,9 +7,8 @@
   <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-  <title>Map on iOS Safari</title>
+  <title>Fastest Route Finder</title>
 
-  <!-- Leaflet CSS -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -35,47 +34,276 @@
       padding: 16px;
       padding-left: max(16px, env(safe-area-inset-left));
       padding-right: max(16px, env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    /* Map container needs an explicit height to render */
-    #map {
-      width: 100%;
-      height: 70dvh;
-      border-radius: 12px;
-      margin-top: 12px;
+    h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
     }
 
     input, textarea, select {
       font-size: 16px;
     }
+
+    #search-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #c7c7cc;
+      border-radius: 10px;
+      background: #f9f9fb;
+    }
+
+    button {
+      font-size: 16px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      background: #007aff;
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #e5e5ea;
+      color: #000000;
+    }
+
+    #results-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid #e5e5ea;
+      border-radius: 10px;
+      overflow: hidden;
+      display: none;
+    }
+
+    #results-list li {
+      padding: 12px;
+      border-bottom: 1px solid #e5e5ea;
+      background: #ffffff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #results-list li:last-child {
+      border-bottom: none;
+    }
+
+    #highway-prompt {
+      display: none;
+      padding: 14px;
+      border: 1px solid #d1d1d6;
+      border-radius: 12px;
+      background: #f2f2f7;
+    }
+
+    #highway-prompt p {
+      margin: 0 0 10px 0;
+      font-weight: 600;
+    }
+
+    .choice-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .choice-buttons button {
+      flex: 1;
+    }
+
+    #route-summary {
+      font-size: 15px;
+      font-weight: 500;
+      min-height: 20px;
+      color: #1c1c1e;
+    }
+
+    #map {
+      width: 100%;
+      height: 58dvh;
+      border-radius: 12px;
+    }
   </style>
 </head>
 <body>
   <main class="page">
-    <h1>Interactive Map</h1>
-    <p>Optimized for mobile Safari.</p>
+    <h1>Route Finder</h1>
+
+    <div class="search-row">
+      <input
+        id="search-input"
+        type="text"
+        placeholder="Search destination (address or place)"
+        autocomplete="off"
+      />
+      <button id="search-btn" type="button">Search</button>
+    </div>
+
+    <ul id="results-list"></ul>
+
+    <div id="highway-prompt">
+      <p id="selected-dest-label">Do you want to go on the highway or not?</p>
+      <div class="choice-buttons">
+        <button id="highway-yes-btn" type="button">Highway (Fastest)</button>
+        <button id="highway-no-btn" type="button" class="secondary">No Highway (Fastest)</button>
+      </div>
+    </div>
+
+    <div id="route-summary"></div>
     <div id="map"></div>
   </main>
 
-  <!-- Leaflet JS -->
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     crossorigin=""
   ></script>
 
   <script>
-    // Coordinates: [latitude, longitude], zoom level
-    const map = L.map("map").setView([45.4215, -75.6972], 12);
+    // Default start if GPS is declined or unavailable
+    let startCoords = [45.4215, -75.6972];
+    let selectedDestination = null;
+    let routeLine = null;
+    let destMarker = null;
+
+    const map = L.map("map").setView(startCoords, 12);
 
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap contributors"
     }).addTo(map);
 
-    L.marker([45.4215, -75.6972])
-      .addTo(map)
-      .bindPopup("Starting pin")
-      .openPopup();
+    const startMarker = L.marker(startCoords).addTo(map).bindPopup("Start");
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          startCoords = [pos.coords.latitude, pos.coords.longitude];
+          startMarker.setLatLng(startCoords).bindPopup("Your Location");
+          map.setView(startCoords, 13);
+        },
+        () => {
+          // Keep fallback startCoords if denied
+        }
+      );
+    }
+
+    const searchInput = document.getElementById("search-input");
+    const searchBtn = document.getElementById("search-btn");
+    const resultsList = document.getElementById("results-list");
+    const highwayPrompt = document.getElementById("highway-prompt");
+    const selectedDestLabel = document.getElementById("selected-dest-label");
+    const highwayYesBtn = document.getElementById("highway-yes-btn");
+    const highwayNoBtn = document.getElementById("highway-no-btn");
+    const routeSummary = document.getElementById("route-summary");
+
+    async function searchDestination() {
+      const query = searchInput.value.trim();
+      if (!query) return;
+
+      resultsList.innerHTML = "<li>Searching...</li>";
+      resultsList.style.display = "block";
+      highwayPrompt.style.display = "none";
+
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(query)}`;
+        const res = await fetch(url, {
+          headers: { "Accept": "application/json" }
+        });
+        const places = await res.json();
+
+        resultsList.innerHTML = "";
+        if (!places.length) {
+          resultsList.innerHTML = "<li>No matching places found.</li>";
+          return;
+        }
+
+        places.forEach((place) => {
+          const li = document.createElement("li");
+          li.textContent = place.display_name;
+          li.addEventListener("click", () => {
+            selectedDestination = {
+              lat: parseFloat(place.lat),
+              lon: parseFloat(place.lon),
+              name: place.display_name
+            };
+            resultsList.style.display = "none";
+            searchInput.value = place.display_name;
+
+            if (destMarker) map.removeLayer(destMarker);
+            destMarker = L.marker([selectedDestination.lat, selectedDestination.lon])
+              .addTo(map)
+              .bindPopup(selectedDestination.name)
+              .openPopup();
+
+            map.setView([selectedDestination.lat, selectedDestination.lon], 13);
+            selectedDestLabel.textContent = "Do you want to go on the highway or not?";
+            highwayPrompt.style.display = "block";
+          });
+          resultsList.appendChild(li);
+        });
+      } catch (err) {
+        resultsList.innerHTML = "<li>Search failed. Try again.</li>";
+      }
+    }
+
+    async function fetchFastestRoute(avoidHighway) {
+      if (!selectedDestination) return;
+
+      highwayPrompt.style.display = "none";
+      routeSummary.textContent = "Calculating fastest route...";
+
+      const startLonLat = `${startCoords[1]},${startCoords[0]}`;
+      const destLonLat = `${selectedDestination.lon},${selectedDestination.lat}`;
+      const excludeParam = avoidHighway ? "&exclude=motorway" : "";
+
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${startLonLat};${destLonLat}?overview=full&geometries=geojson&alternatives=true${excludeParam}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (!data.routes || !data.routes.length) {
+          routeSummary.textContent = avoidHighway
+            ? "No non-highway route found for this trip."
+            : "No route found for this destination.";
+          return;
+        }
+
+        // Pick the route with the shortest duration (fastest route)
+        const fastest = data.routes.reduce((best, current) =>
+          current.duration < best.duration ? current : best
+        );
+
+        const latLngs = fastest.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
+        if (routeLine) map.removeLayer(routeLine);
+        routeLine = L.polyline(latLngs, { color: "#007aff", weight: 5 }).addTo(map);
+        map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+
+        const minutes = Math.round(fastest.duration / 60);
+        const km = (fastest.distance / 1000).toFixed(1);
+        const modeLabel = avoidHighway ? "No Highway" : "Highway Allowed";
+        routeSummary.textContent = `Fastest (${modeLabel}): ~${minutes} min (${km} km)`;
+      } catch (err) {
+        routeSummary.textContent = "Could not load route right now.";
+      }
+    }
+
+    searchBtn.addEventListener("click", searchDestination);
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchDestination();
+    });
+
+    highwayYesBtn.addEventListener("click", () => fetchFastestRoute(false));
+    highwayNoBtn.addEventListener("click", () => fetchFastestRoute(true));
   </script>
 </body>
 </html>
