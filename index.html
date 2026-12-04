@@ -2,18 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  
-  <!-- Standard responsive viewport: allows pinch-to-zoom and handles the notch/Dynamic Island in landscape -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-
-  <!-- Sets the color of Safari's top status bar/tab bar area (supports light & dark mode) -->
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)" />
-
-  <!-- Optional: Icon if a user happens to bookmark your site to their Home Screen -->
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-  <title>My Website</title>
+  <title>Map on iOS Safari</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
 
   <style>
     * {
@@ -26,29 +27,55 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
       background-color: #ffffff;
       color: #000000;
-      /* Prevents Safari from randomly inflating font sizes when rotating to landscape */
       -webkit-text-size-adjust: 100%;
     }
 
-    /* Use 'dvh' (Dynamic Viewport Height) instead of '100vh' so Safari's bottom bar doesn't cut off content */
-    .hero-section {
+    .page {
       min-height: 100dvh;
       padding: 16px;
-      /* Keeps content safe from the notch/Dynamic Island if the user turns their phone sideways */
       padding-left: max(16px, env(safe-area-inset-left));
       padding-right: max(16px, env(safe-area-inset-right));
     }
 
-    /* Crucial for iOS websites: keeps Safari from auto-zooming into form fields when tapped */
+    /* Map container needs an explicit height to render */
+    #map {
+      width: 100%;
+      height: 70dvh;
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+
     input, textarea, select {
       font-size: 16px;
     }
   </style>
 </head>
 <body>
-  <main class="hero-section">
-    <h1>Welcome</h1>
+  <main class="page">
+    <h1>Interactive Map</h1>
     <p>Optimized for mobile Safari.</p>
+    <div id="map"></div>
   </main>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+
+  <script>
+    // Coordinates: [latitude, longitude], zoom level
+    const map = L.map("map").setView([45.4215, -75.6972], 12);
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    L.marker([45.4215, -75.6972])
+      .addTo(map)
+      .bindPopup("Starting pin")
+      .openPopup();
+  </script>
 </body>
 </html>
