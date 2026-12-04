@@ -274,3 +274,1072 @@
       flex-direction: column;
       gap: 6px;
     }
+
+    .map-fab {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      padding: 8px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    #coords-badge {
+      position: absolute;
+      left: 10px;
+      bottom: 14px;
+      z-index: 800;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Route Card */
+    #route-card {
+      display: none;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #route-summary {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    #eta-clock {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .route-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    #steps-list {
+      margin: 4px 0 0 0;
+      padding-left: 20px;
+      max-height: 160px;
+      overflow-y: auto;
+      font-size: 13px;
+      display: none;
+    }
+
+    #steps-list li {
+      margin-bottom: 5px;
+    }
+
+    /* Settings Drawer */
+    #settings-panel {
+      display: none;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    #settings-panel.open {
+      display: flex;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .setting-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .option-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .option-btn {
+      flex: 1;
+      min-width: 72px;
+      background: var(--secondary);
+      color: var(--secondary-text);
+      font-size: 13px;
+      padding: 8px;
+    }
+
+    .option-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 14px;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="color"] {
+      width: 42px;
+      height: 34px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+    }
+
+    .swatch-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      padding: 0;
+      border: 2px solid var(--border);
+    }
+
+    .car-marker {
+      background: transparent;
+      border: none;
+    }
+
+    .car-rotator {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s linear;
+    }
+
+    body.dark-theme .leaflet-tile-pane {
+      filter: brightness(0.8) contrast(1.1) saturate(0.9);
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <!-- Header -->
+    <div class="top-bar">
+      <h1>Pro GPS</h1>
+      <div class="top-actions">
+        <button id="trip-btn" type="button" class="secondary small">Start Trip</button>
+        <button id="hud-btn" type="button" class="secondary small">HUD</button>
+        <button id="settings-toggle-btn" type="button" class="secondary small">Settings</button>
+      </div>
+    </div>
+
+    <!-- Live GPS Telemetry -->
+    <div class="telemetry-grid">
+      <div class="stat-box">
+        <div class="stat-label">Speed</div>
+        <div class="stat-val" id="stat-speed">0 km/h</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Altitude</div>
+        <div class="stat-val" id="stat-alt">-- m</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Trip Dist</div>
+        <div class="stat-val" id="stat-trip-dist">0.0 km</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Trip Time</div>
+        <div class="stat-val" id="stat-trip-time">00:00</div>
+      </div>
+    </div>
+
+    <!-- Saved Places & History Chips -->
+    <div class="chip-bar" id="chip-bar">
+      <button type="button" class="chip" id="go-home-btn">Go Home</button>
+      <button type="button" class="chip" id="go-work-btn">Go Work</button>
+      <button type="button" class="chip" id="save-home-btn">+ Set Home</button>
+      <button type="button" class="chip" id="save-work-btn">+ Set Work</button>
+      <button type="button" class="chip" id="copy-coords-btn">Copy GPS</button>
+    </div>
+
+    <!-- Settings Panel -->
+    <section id="settings-panel" aria-label="GPS Settings">
+      <div class="setting-group">
+        <span class="setting-label">Theme</span>
+        <div class="option-row">
+          <button type="button" class="option-btn active" data-theme="light">Light</button>
+          <button type="button" class="option-btn" data-theme="dark">Dark</button>
+          <button type="button" class="option-btn" data-theme="auto">Auto</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">Map Layer</span>
+        <div class="option-row">
+          <button type="button" class="option-btn active" data-mapstyle="standard">Standard</button>
+          <button type="button" class="option-btn" data-mapstyle="topo">Terrain</button>
+          <button type="button" class="option-btn" data-mapstyle="satellite">Satellite</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">Vehicle Icon</span>
+        <div class="option-row">
+          <button type="button" class="option-btn" data-vehicle="suv">SUV</button>
+          <button type="button" class="option-btn active" data-vehicle="sedan">Sedan</button>
+          <button type="button" class="option-btn" data-vehicle="hatchback">Hatchback</button>
+          <button type="button" class="option-btn" data-vehicle="truck">Truck</button>
+          <button type="button" class="option-btn" data-vehicle="sport">Sport</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">Vehicle Paint Color</span>
+        <div class="color-row">
+          <input id="car-color-input" type="color" value="#ff3b30" />
+          <button type="button" class="swatch-btn" style="background:#ff3b30" data-swatch="#ff3b30"></button>
+          <button type="button" class="swatch-btn" style="background:#007aff" data-swatch="#007aff"></button>
+          <button type="button" class="swatch-btn" style="background:#34c759" data-swatch="#34c759"></button>
+          <button type="button" class="swatch-btn" style="background:#ffcc00" data-swatch="#ffcc00"></button>
+          <button type="button" class="swatch-btn" style="background:#ffffff" data-swatch="#ffffff"></button>
+          <button type="button" class="swatch-btn" style="background:#1c1c1e" data-swatch="#1c1c1e"></button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">Route Line Color & Thickness</span>
+        <div class="color-row">
+          <input id="route-color-input" type="color" value="#007aff" />
+          <button type="button" class="option-btn active" data-weight="5">Normal</button>
+          <button type="button" class="option-btn" data-weight="9">Thick</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">Units & Travel Mode</span>
+        <div class="option-row">
+          <button type="button" class="option-btn active" data-units="metric">Metric (km)</button>
+          <button type="button" class="option-btn" data-units="imperial">Imperial (mi)</button>
+        </div>
+        <div class="option-row">
+          <button type="button" class="option-btn active" data-mode="driving">Car</button>
+          <button type="button" class="option-btn" data-mode="cycling">Bike</button>
+          <button type="button" class="option-btn" data-mode="foot">Walk</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">Navigation & GPS Options</span>
+        <label class="toggle-row">
+          <span>Highway Default</span>
+          <select id="default-highway-select">
+            <option value="ask">Ask Every Time</option>
+            <option value="yes">Always Allow Highways</option>
+            <option value="no">Always Avoid Highways</option>
+          </select>
+        </label>
+        <label class="toggle-row">
+          <span>Auto-Follow Vehicle</span>
+          <input id="autofollow-toggle" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Show GPS Accuracy Circle</span>
+          <input id="accuracy-toggle" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Voice Route Readout</span>
+          <input id="voice-toggle" type="checkbox" />
+        </label>
+        <label class="toggle-row">
+          <span>Keep Screen Awake (Wake Lock)</span>
+          <input id="wakelock-toggle" type="checkbox" />
+        </label>
+      </div>
+
+      <button id="reset-settings-btn" type="button" class="danger small">Reset All Settings</button>
+    </section>
+
+    <!-- Search Bar -->
+    <div class="search-row">
+      <input
+        id="search-input"
+        type="text"
+        placeholder="Search destination or tap map"
+        autocomplete="off"
+      />
+      <button id="search-btn" type="button">Search</button>
+    </div>
+
+    <ul id="results-list"></ul>
+
+    <!-- Multi-Stop Waypoints -->
+    <div id="waypoints-bar"></div>
+
+    <!-- Highway Prompt -->
+    <div id="highway-prompt">
+      <p>Do you want to go on the highway or not?</p>
+      <div class="choice-buttons">
+        <button id="highway-yes-btn" type="button">Highway (Fastest)</button>
+        <button id="highway-no-btn" type="button" class="secondary">No Highway (Fastest)</button>
+      </div>
+    </div>
+
+    <!-- Active Route Summary & Actions -->
+    <div id="route-card">
+      <div id="route-summary"></div>
+      <div id="eta-clock"></div>
+      <div class="route-actions">
+        <button id="toggle-steps-btn" type="button" class="secondary small">Steps</button>
+        <button id="swap-highway-btn" type="button" class="secondary small">Switch Highway</button>
+        <button id="add-stop-btn" type="button" class="secondary small">+ Add Stop</button>
+        <button id="export-gpx-btn" type="button" class="secondary small">Export GPX</button>
+        <button id="clear-route-btn" type="button" class="danger small">Clear</button>
+      </div>
+      <ol id="steps-list"></ol>
+    </div>
+
+    <!-- Map View -->
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div id="coords-badge">45.4215, -75.6972</div>
+      <div class="map-fab-stack">
+        <button id="recenter-btn" type="button" class="map-fab">My Car</button>
+        <button id="fit-route-btn" type="button" class="map-fab">Full Route</button>
+      </div>
+    </div>
+  </main>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+
+  <script>
+    const STORAGE_KEY = "pro_gps_settings_v1";
+
+    const defaultSettings = {
+      theme: "light",
+      mapStyle: "standard",
+      vehicle: "sedan",
+      carColor: "#ff3b30",
+      routeColor: "#007aff",
+      routeWeight: 5,
+      units: "metric",
+      travelMode: "driving",
+      defaultHighway: "ask",
+      autoFollow: true,
+      showAccuracy: true,
+      voiceReadout: false,
+      keepAwake: false,
+      homeCoords: null,
+      workCoords: null,
+      recentPlaces: []
+    };
+
+    let settings = { ...defaultSettings };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved) settings = { ...defaultSettings, ...saved };
+    } catch (e) {}
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      } catch (e) {}
+    }
+
+    // Core Navigation State
+    let startCoords = [45.4215, -75.6972];
+    let currentHeading = 0;
+    let waypoints = []; // Array of { lat, lon, name }
+    let waypointMarkers = [];
+    let routeLine = null;
+    let lastRouteCoords = [];
+    let lastAvoidHighway = false;
+    let addingStopMode = false;
+    let wakeLock = null;
+
+    // Trip Odometer & Timer State
+    let tripActive = false;
+    let tripDistanceMeters = 0;
+    let tripStartTime = null;
+    let lastTripPoint = null;
+    let tripTimerInterval = null;
+
+    // Initialize Map & Scale Control
+    const map = L.map("map").setView(startCoords, 13);
+    L.control.scale({ imperial: true, metric: true }).addTo(map);
+
+    const tileLayers = {
+      standard: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }),
+      topo: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+        maxZoom: 17,
+        attribution: "&copy; OpenTopoMap"
+      }),
+      satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "&copy; Esri"
+      })
+    };
+
+    let activeTileLayer = tileLayers[settings.mapStyle] || tileLayers.standard;
+    activeTileLayer.addTo(map);
+
+    // Custom Vehicle SVGs
+    function getCarSvg(vehicleType, color) {
+      const stroke = "#111111";
+      if (vehicleType === "suv") {
+        return `<svg width="38" height="38" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="4" width="22" height="30" rx="5" fill="${color}" stroke="${stroke}" stroke-width="2" />
+          <rect x="10.5" y="9" width="17" height="5" rx="2" fill="#1c1c1e" opacity="0.75" />
+          <rect x="10.5" y="16" width="17" height="8" rx="1.5" fill="#1c1c1e" opacity="0.45" />
+          <rect x="10.5" y="26" width="17" height="4" rx="1.5" fill="#1c1c1e" opacity="0.75" />
+        </svg>`;
+      }
+      if (vehicleType === "hatchback") {
+        return `<svg width="38" height="38" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+          <rect x="9.5" y="6" width="19" height="26" rx="5.5" fill="${color}" stroke="${stroke}" stroke-width="2" />
+          <rect x="12" y="10.5" width="14" height="4.5" rx="1.5" fill="#1c1c1e" opacity="0.75" />
+          <rect x="12" y="17" width="14" height="6" rx="1.5" fill="#1c1c1e" opacity="0.4" />
+          <rect x="12" y="25" width="14" height="4" rx="1.5" fill="#1c1c1e" opacity="0.75" />
+        </svg>`;
+      }
+      if (vehicleType === "truck") {
+        return `<svg width="38" height="38" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8.5" y="3" width="21" height="32" rx="4" fill="${color}" stroke="${stroke}" stroke-width="2" />
+          <rect x="11" y="8" width="16" height="5" rx="1.5" fill="#1c1c1e" opacity="0.75" />
+          <rect x="11" y="15" width="16" height="6" rx="1" fill="#1c1c1e" opacity="0.45" />
+          <rect x="10.5" y="23" width="17" height="9" rx="1" fill="#1c1c1e" opacity="0.65" />
+        </svg>`;
+      }
+      if (vehicleType === "sport") {
+        return `<svg width="38" height="38" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="4" width="18" height="30" rx="7" fill="${color}" stroke="${stroke}" stroke-width="2" />
+          <rect x="12" y="10" width="14" height="5.5" rx="2" fill="#1c1c1e" opacity="0.8" />
+          <rect x="12.5" y="17" width="13" height="5.5" rx="1.5" fill="#1c1c1e" opacity="0.4" />
+          <rect x="12" y="25" width="14" height="4" rx="1.5" fill="#1c1c1e" opacity="0.8" />
+        </svg>`;
+      }
+      return `<svg width="38" height="38" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+        <rect x="9" y="4" width="20" height="30" rx="6" fill="${color}" stroke="${stroke}" stroke-width="2" />
+        <rect x="11.5" y="10" width="15" height="4.5" rx="1.5" fill="#1c1c1e" opacity="0.75" />
+        <rect x="12" y="16" width="14" height="7" rx="1.5" fill="#1c1c1e" opacity="0.4" />
+        <rect x="11.5" y="24.5" width="15" height="4.5" rx="1.5" fill="#1c1c1e" opacity="0.75" />
+      </svg>`;
+    }
+
+    function createVehicleIcon() {
+      return L.divIcon({
+        className: "car-marker",
+        html: `<div class="car-rotator" style="transform: rotate(${currentHeading}deg);">${getCarSvg(settings.vehicle, settings.carColor)}</div>`,
+        iconSize: [40, 40],
+        iconAnchor: [20, 20]
+      });
+    }
+
+    const startMarker = L.marker(startCoords, { icon: createVehicleIcon() })
+      .addTo(map)
+      .bindPopup("Your Vehicle");
+
+    const accuracyCircle = L.circle(startCoords, {
+      radius: 25,
+      color: "#007aff",
+      fillColor: "#007aff",
+      fillOpacity: 0.12,
+      weight: 1
+    }).addTo(map);
+
+    function updateVehicleMarker() {
+      startMarker.setIcon(createVehicleIcon());
+    }
+
+    // Distance helper (Haversine)
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function updateTelemetryDisplay(speedMps, altMeters) {
+      const isImp = settings.units === "imperial";
+      const speedVal = speedMps ? (isImp ? Math.round(speedMps * 2.23694) : Math.round(speedMps * 3.6)) : 0;
+      document.getElementById("stat-speed").textContent = `${speedVal} ${isImp ? "mph" : "km/h"}`;
+
+      if (typeof altMeters === "number" && !Number.isNaN(altMeters)) {
+        const altVal = isImp ? `${Math.round(altMeters * 3.28084)} ft` : `${Math.round(altMeters)} m`;
+        document.getElementById("stat-alt").textContent = altVal;
+      }
+
+      const tripDist = isImp
+        ? `${(tripDistanceMeters / 1609.34).toFixed(1)} mi`
+        : `${(tripDistanceMeters / 1000).toFixed(1)} km`;
+      document.getElementById("stat-trip-dist").textContent = tripDist;
+      document.getElementById("coords-badge").textContent = `${startCoords[0].toFixed(4)}, ${startCoords[1].toFixed(4)}`;
+    }
+
+    // Live GPS Tracking
+    if (navigator.geolocation) {
+      navigator.geolocation.watchPosition(
+        (pos) => {
+          const newCoords = [pos.coords.latitude, pos.coords.longitude];
+
+          if (tripActive && lastTripPoint) {
+            const delta = haversineMeters(lastTripPoint[0], lastTripPoint[1], newCoords[0], newCoords[1]);
+            if (delta > 3) {
+              tripDistanceMeters += delta;
+              lastTripPoint = newCoords;
+            }
+          } else if (tripActive) {
+            lastTripPoint = newCoords;
+          }
+
+          startCoords = newCoords;
+          if (typeof pos.coords.heading === "number" && !Number.isNaN(pos.coords.heading)) {
+            currentHeading = pos.coords.heading;
+          }
+
+          startMarker.setLatLng(startCoords);
+          updateVehicleMarker();
+
+          accuracyCircle.setLatLng(startCoords);
+          accuracyCircle.setRadius(pos.coords.accuracy || 20);
+          if (!settings.showAccuracy) {
+            accuracyCircle.setStyle({ opacity: 0, fillOpacity: 0 });
+          } else {
+            accuracyCircle.setStyle({ opacity: 0.7, fillOpacity: 0.12 });
+          }
+
+          updateTelemetryDisplay(pos.coords.speed, pos.coords.altitude);
+
+          if (settings.autoFollow) {
+            map.panTo(startCoords);
+          }
+        },
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+      );
+    }
+
+    // Trip Recorder Toggle
+    document.getElementById("trip-btn").addEventListener("click", (e) => {
+      tripActive = !tripActive;
+      if (tripActive) {
+        tripDistanceMeters = 0;
+        tripStartTime = Date.now();
+        lastTripPoint = [...startCoords];
+        e.target.textContent = "Stop Trip";
+        e.target.classList.add("danger");
+        tripTimerInterval = setInterval(() => {
+          const sec = Math.floor((Date.now() - tripStartTime) / 1000);
+          const mins = String(Math.floor(sec / 60)).padStart(2, "0");
+          const rem = String(sec % 60).padStart(2, "0");
+          document.getElementById("stat-trip-time").textContent = `${mins}:${rem}`;
+        }, 1000);
+      } else {
+        e.target.textContent = "Start Trip";
+        e.target.classList.remove("danger");
+        clearInterval(tripTimerInterval);
+      }
+      updateTelemetryDisplay(0, null);
+    });
+
+    // HUD Mirror Toggle
+    document.getElementById("hud-btn").addEventListener("click", (e) => {
+      const active = document.body.classList.toggle("hud-mirror");
+      e.target.classList.toggle("active", active);
+    });
+
+    // Settings Synchronization
+    function applyTheme() {
+      let useDark = settings.theme === "dark";
+      if (settings.theme === "auto") {
+        useDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      }
+      document.body.classList.toggle("dark-theme", useDark);
+    }
+
+    async function applyWakeLock() {
+      if (!("wakeLock" in navigator)) return;
+      try {
+        if (settings.keepAwake && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        } else if (!settings.keepAwake && wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    function renderRecentChips() {
+      const bar = document.getElementById("chip-bar");
+      bar.querySelectorAll(".recent-chip").forEach((el) => el.remove());
+      (settings.recentPlaces || []).slice(0, 4).forEach((place) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip recent-chip";
+        btn.textContent = place.name.split(",")[0];
+        btn.addEventListener("click", () => setDestination(place.lat, place.lon, place.name));
+        bar.appendChild(btn);
+      });
+    }
+
+    function syncSettingsUi() {
+      applyTheme();
+      applyWakeLock();
+      updateTelemetryDisplay(0, null);
+      renderRecentChips();
+
+      document.querySelectorAll("[data-theme]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.theme === settings.theme)
+      );
+      document.querySelectorAll("[data-mapstyle]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.mapstyle === settings.mapStyle)
+      );
+      document.querySelectorAll("[data-vehicle]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.vehicle === settings.vehicle)
+      );
+      document.querySelectorAll("[data-units]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.units === settings.units)
+      );
+      document.querySelectorAll("[data-mode]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.mode === settings.travelMode)
+      );
+      document.querySelectorAll("[data-weight]").forEach((b) =>
+        b.classList.toggle("active", Number(b.dataset.weight) === settings.routeWeight)
+      );
+
+      document.getElementById("car-color-input").value = settings.carColor;
+      document.getElementById("route-color-input").value = settings.routeColor;
+      document.getElementById("default-highway-select").value = settings.defaultHighway;
+      document.getElementById("autofollow-toggle").checked = settings.autoFollow;
+      document.getElementById("accuracy-toggle").checked = settings.showAccuracy;
+      document.getElementById("voice-toggle").checked = settings.voiceReadout;
+      document.getElementById("wakelock-toggle").checked = settings.keepAwake;
+    }
+
+    syncSettingsUi();
+
+    // Settings Listeners
+    document.getElementById("settings-toggle-btn").addEventListener("click", () => {
+      document.getElementById("settings-panel").classList.toggle("open");
+    });
+
+    document.querySelectorAll("[data-theme]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        settings.theme = btn.dataset.theme;
+        saveSettings();
+        syncSettingsUi();
+      });
+    });
+
+    document.querySelectorAll("[data-mapstyle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        settings.mapStyle = btn.dataset.mapstyle;
+        map.removeLayer(activeTileLayer);
+        activeTileLayer = tileLayers[settings.mapStyle] || tileLayers.standard;
+        activeTileLayer.addTo(map);
+        saveSettings();
+        syncSettingsUi();
+      });
+    });
+
+    document.querySelectorAll("[data-vehicle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        settings.vehicle = btn.dataset.vehicle;
+        saveSettings();
+        syncSettingsUi();
+        updateVehicleMarker();
+      });
+    });
+
+    document.getElementById("car-color-input").addEventListener("input", (e) => {
+      settings.carColor = e.target.value;
+      saveSettings();
+      updateVehicleMarker();
+    });
+
+    document.querySelectorAll("[data-swatch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        settings.carColor = btn.dataset.swatch;
+        document.getElementById("car-color-input").value = settings.carColor;
+        saveSettings();
+        updateVehicleMarker();
+      });
+    });
+
+    document.getElementById("route-color-input").addEventListener("input", (e) => {
+      settings.routeColor = e.target.value;
+      if (routeLine) routeLine.setStyle({ color: settings.routeColor });
+      saveSettings();
+    });
+
+    document.querySelectorAll("[data-weight]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        settings.routeWeight = Number(btn.dataset.weight);
+        if (routeLine) routeLine.setStyle({ weight: settings.routeWeight });
+        saveSettings();
+        syncSettingsUi();
+      });
+    });
+
+    document.querySelectorAll("[data-units]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        settings.units = btn.dataset.units;
+        saveSettings();
+        syncSettingsUi();
+        if (waypoints.length) fetchFastestRoute(lastAvoidHighway);
+      });
+    });
+
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        settings.travelMode = btn.dataset.mode;
+        saveSettings();
+        syncSettingsUi();
+        if (waypoints.length) fetchFastestRoute(lastAvoidHighway);
+      });
+    });
+
+    document.getElementById("default-highway-select").addEventListener("change", (e) => {
+      settings.defaultHighway = e.target.value;
+      saveSettings();
+    });
+
+    document.getElementById("autofollow-toggle").addEventListener("change", (e) => {
+      settings.autoFollow = e.target.checked;
+      saveSettings();
+    });
+
+    document.getElementById("accuracy-toggle").addEventListener("change", (e) => {
+      settings.showAccuracy = e.target.checked;
+      saveSettings();
+    });
+
+    document.getElementById("voice-toggle").addEventListener("change", (e) => {
+      settings.voiceReadout = e.target.checked;
+      saveSettings();
+    });
+
+    document.getElementById("wakelock-toggle").addEventListener("change", (e) => {
+      settings.keepAwake = e.target.checked;
+      saveSettings();
+      applyWakeLock();
+    });
+
+    document.getElementById("reset-settings-btn").addEventListener("click", () => {
+      settings = { ...defaultSettings };
+      saveSettings();
+      syncSettingsUi();
+      updateVehicleMarker();
+    });
+
+    // Saved Home, Work & Copy Coordinates
+    document.getElementById("save-home-btn").addEventListener("click", () => {
+      settings.homeCoords = [...startCoords];
+      saveSettings();
+      alert("Saved current spot as Home.");
+    });
+
+    document.getElementById("save-work-btn").addEventListener("click", () => {
+      settings.workCoords = [...startCoords];
+      saveSettings();
+      alert("Saved current spot as Work.");
+    });
+
+    document.getElementById("go-home-btn").addEventListener("click", () => {
+      if (!settings.homeCoords) return alert("Tap '+ Set Home' first.");
+      setDestination(settings.homeCoords[0], settings.homeCoords[1], "Home");
+    });
+
+    document.getElementById("go-work-btn").addEventListener("click", () => {
+      if (!settings.workCoords) return alert("Tap '+ Set Work' first.");
+      setDestination(settings.workCoords[0], settings.workCoords[1], "Work");
+    });
+
+    document.getElementById("copy-coords-btn").addEventListener("click", () => {
+      const text = `${startCoords[0].toFixed(6)}, ${startCoords[1].toFixed(6)}`;
+      if (navigator.clipboard) navigator.clipboard.writeText(text);
+      alert(`Copied GPS: ${text}`);
+    });
+
+    // Waypoints & Destination Management
+    const searchInput = document.getElementById("search-input");
+    const resultsList = document.getElementById("results-list");
+    const waypointsBar = document.getElementById("waypoints-bar");
+    const highwayPrompt = document.getElementById("highway-prompt");
+    const routeCard = document.getElementById("route-card");
+    const routeSummary = document.getElementById("route-summary");
+    const etaClock = document.getElementById("eta-clock");
+    const stepsList = document.getElementById("steps-list");
+
+    function renderWaypoints() {
+      waypointMarkers.forEach((m) => map.removeLayer(m));
+      waypointMarkers = [];
+      waypointsBar.innerHTML = "";
+
+      if (!waypoints.length) {
+        waypointsBar.style.display = "none";
+        return;
+      }
+
+      waypointsBar.style.display = "flex";
+      waypoints.forEach((wp, idx) => {
+        const marker = L.marker([wp.lat, wp.lon])
+          .addTo(map)
+          .bindPopup(`Stop ${idx + 1}: ${wp.name}`);
+        waypointMarkers.push(marker);
+
+        const pill = document.createElement("span");
+        pill.className = "wp-pill";
+        pill.textContent = `${idx + 1}. ${wp.name.split(",")[0]}`;
+        waypointsBar.appendChild(pill);
+      });
+    }
+
+    function addRecentPlace(lat, lon, name) {
+      const filtered = (settings.recentPlaces || []).filter((p) => p.name !== name);
+      filtered.unshift({ lat, lon, name });
+      settings.recentPlaces = filtered.slice(0, 5);
+      saveSettings();
+      renderRecentChips();
+    }
+
+    function setDestination(lat, lon, name) {
+      resultsList.style.display = "none";
+      searchInput.value = name;
+      addRecentPlace(lat, lon, name);
+
+      if (addingStopMode) {
+        waypoints.push({ lat, lon, name });
+        addingStopMode = false;
+        renderWaypoints();
+        fetchFastestRoute(lastAvoidHighway);
+        return;
+      }
+
+      waypoints = [{ lat, lon, name }];
+      renderWaypoints();
+
+      if (settings.travelMode !== "driving" || settings.defaultHighway === "yes") {
+        fetchFastestRoute(false);
+      } else if (settings.defaultHighway === "no") {
+        fetchFastestRoute(true);
+      } else {
+        map.setView([lat, lon], 13);
+        highwayPrompt.style.display = "block";
+      }
+    }
+
+    map.on("click", (e) => {
+      setDestination(
+        e.latlng.lat,
+        e.latlng.lng,
+        `Pin (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`
+      );
+    });
+
+    async function searchDestination() {
+      const query = searchInput.value.trim();
+      if (!query) return;
+
+      resultsList.innerHTML = "<li>Searching...</li>";
+      resultsList.style.display = "block";
+      highwayPrompt.style.display = "none";
+
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(query)}`;
+        const res = await fetch(url, { headers: { "Accept": "application/json" } });
+        const places = await res.json();
+
+        resultsList.innerHTML = "";
+        if (!places.length) {
+          resultsList.innerHTML = "<li>No places found.</li>";
+          return;
+        }
+
+        places.forEach((place) => {
+          const li = document.createElement("li");
+          li.textContent = place.display_name;
+          li.addEventListener("click", () => {
+            setDestination(parseFloat(place.lat), parseFloat(place.lon), place.display_name);
+          });
+          resultsList.appendChild(li);
+        });
+      } catch (err) {
+        resultsList.innerHTML = "<li>Search failed. Try again.</li>";
+      }
+    }
+
+    function speakText(text) {
+      if (!settings.voiceReadout || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    }
+
+    async function fetchFastestRoute(avoidHighway) {
+      if (!waypoints.length) return;
+      lastAvoidHighway = avoidHighway;
+
+      highwayPrompt.style.display = "none";
+      routeCard.style.display = "flex";
+      routeSummary.textContent = "Calculating fastest route...";
+      etaClock.textContent = "";
+      stepsList.innerHTML = "";
+
+      const allPoints = [
+        `${startCoords[1]},${startCoords[0]}`,
+        ...waypoints.map((wp) => `${wp.lon},${wp.lat}`)
+      ].join(";");
+
+      const profile = settings.travelMode;
+      const excludeParam = (profile === "driving" && avoidHighway) ? "&exclude=motorway" : "";
+
+      try {
+        const url = `https://router.project-osrm.org/route/v1/${profile}/${allPoints}?overview=full&geometries=geojson&alternatives=true&steps=true${excludeParam}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (!data.routes || !data.routes.length) {
+          routeSummary.textContent = avoidHighway
+            ? "No non-highway route found."
+            : "No route found.";
+          return;
+        }
+
+        const fastest = data.routes.reduce((best, cur) =>
+          cur.duration < best.duration ? cur : best
+        );
+
+        lastRouteCoords = fastest.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
+        if (routeLine) map.removeLayer(routeLine);
+        routeLine = L.polyline(lastRouteCoords, {
+          color: settings.routeColor,
+          weight: settings.routeWeight
+        }).addTo(map);
+        map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+
+        const minutes = Math.max(1, Math.round(fastest.duration / 60));
+        const distText = settings.units === "imperial"
+          ? `${(fastest.distance / 1609.34).toFixed(1)} mi`
+          : `${(fastest.distance / 1000).toFixed(1)} km`;
+
+        const arrival = new Date(Date.now() + fastest.duration * 1000);
+        const arrivalStr = arrival.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        const modeLabel = profile === "driving"
+          ? (avoidHighway ? "No Highway" : "Highway Allowed")
+          : profile.charAt(0).toUpperCase() + profile.slice(1);
+
+        const summaryMsg = `Fastest (${modeLabel}): ~${minutes} min (${distText})`;
+        routeSummary.textContent = summaryMsg;
+        etaClock.textContent = `Arrival: ${arrivalStr} • Stops: ${waypoints.length}`;
+        speakText(`${summaryMsg}. Estimated arrival at ${arrivalStr}.`);
+
+        (fastest.legs || []).forEach((leg) => {
+          (leg.steps || []).forEach((step) => {
+            const li = document.createElement("li");
+            const road = step.name ? ` onto ${step.name}` : "";
+            const action = step.maneuver ? step.maneuver.type.replace(/-/g, " ") : "Continue";
+            li.textContent = `${action.charAt(0).toUpperCase() + action.slice(1)}${road}`;
+            stepsList.appendChild(li);
+          });
+        });
+      } catch (err) {
+        routeSummary.textContent = "Could not load route right now.";
+      }
+    }
+
+    // Route & Search Controls
+    document.getElementById("search-btn").addEventListener("click", searchDestination);
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchDestination();
+    });
+
+    document.getElementById("highway-yes-btn").addEventListener("click", () => fetchFastestRoute(false));
+    document.getElementById("highway-no-btn").addEventListener("click", () => fetchFastestRoute(true));
+
+    document.getElementById("toggle-steps-btn").addEventListener("click", () => {
+      stepsList.style.display = stepsList.style.display === "block" ? "none" : "block";
+    });
+
+    document.getElementById("swap-highway-btn").addEventListener("click", () => {
+      if (waypoints.length) fetchFastestRoute(!lastAvoidHighway);
+    });
+
+    document.getElementById("add-stop-btn").addEventListener("click", () => {
+      addingStopMode = true;
+      searchInput.value = "";
+      searchInput.focus();
+      alert("Search for your next stop or tap a spot on the map.");
+    });
+
+    document.getElementById("export-gpx-btn").addEventListener("click", () => {
+      if (!lastRouteCoords.length) return alert("Calculate a route first.");
+      const trkpts = lastRouteCoords
+        .map(([lat, lon]) => `      <trkpt lat="${lat}" lon="${lon}"></trkpt>`)
+        .join("\n");
+      const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Pro GPS">\n  <trk><name>Exported Route</name><trkseg>\n${trkpts}\n  </trkseg></trk>\n</gpx>`;
+      const blob = new Blob([gpx], { type: "application/gpx+xml" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "route.gpx";
+      a.click();
+    });
+
+    document.getElementById("clear-route-btn").addEventListener("click", () => {
+      if (routeLine) map.removeLayer(routeLine);
+      waypointMarkers.forEach((m) => map.removeLayer(m));
+      routeLine = null;
+      waypointMarkers = [];
+      waypoints = [];
+      lastRouteCoords = [];
+      waypointsBar.style.display = "none";
+      routeCard.style.display = "none";
+      highwayPrompt.style.display = "none";
+      searchInput.value = "";
+    });
+
+    document.getElementById("recenter-btn").addEventListener("click", () => {
+      map.setView(startCoords, 15);
+    });
+
+    document.getElementById("fit-route-btn").addEventListener("click", () => {
+      if (routeLine) map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+      else map.setView(startCoords, 13);
+    });
+  </script>
+</body>
+</html>
